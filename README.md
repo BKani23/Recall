@@ -106,9 +106,6 @@ npm run dev
 * [x] Pin notes
 * [x] Create / edit / delete notes from UI
 * [x] Tags support
-* [ ] Markdown support
-* [ ] Authentication (JWT)
-* [ ] Rich text editor
 * [ ] Export notes (PDF / TXT)
 * [ ] Deploy application (Frontend + Backend)
 
