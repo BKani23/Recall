@@ -213,9 +213,15 @@ const styles = `
     border-bottom: 1px solid var(--border);
   }
   .editor-icon-btn {
-    background: none; border: none; cursor: pointer;
-    color: var(--text-muted); padding: 4px; border-radius: 5px;
+    background: none; 
+    border: none; 
+    cursor: pointer;
+    color: var(--text-muted); 
+    padding: 20px; 
+    border-radius: 5px;
     line-height: 0;
+    font-size: 20px
+  
   }
   .editor-icon-btn:hover { background: var(--surface); color: var(--text-secondary); }
   .editor-content { flex: 1; overflow-y: auto; padding: 24px 32px; }

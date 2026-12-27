@@ -166,8 +166,8 @@ export default function NoteEditor({
         </DropdownMenu>
       </div>
 
-      {/* Formatting toolbar */}
-      <EditorToolbar />
+      {/* Formatting toolbar
+      <EditorToolbar /> */}
 
       <button
         className="editor-icon-btn"
@@ -217,6 +217,7 @@ export default function NoteEditor({
               <div
                 style={{
                   position: "absolute",
+                  color: "green",
                   top: "100%",
                   left: 0,
                   background: "var(--white)",
