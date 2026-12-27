@@ -17,6 +17,22 @@ export const createNote = async (req, res) => {
   }
 };
 
+export const createNotes = async (req, res) => {
+
+  const notes = req.body;
+
+  if (!Array.isArray(notes) || notes.length === 0) {
+    return res.status(400).json({ error: "Send a non-empty array of notes" });
+  }
+
+  try {
+    const created = await Note.insertMany(notes);
+    res.status(201).json({ added: created.length, notes: created });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
 // READ ALL
 export const getNotes = async (req, res) => {
   try {

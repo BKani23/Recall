@@ -1,9 +1,10 @@
 import express from "express";
-import {createNote,getNotes,getNoteById,updateNote,deleteNote,getTrashNotes,duplicateNote} from "../controllers/noteController.js";
+import {createNote,getNotes,getNoteById,updateNote,deleteNote,getTrashNotes,duplicateNote,createNotes} from "../controllers/noteController.js";
 
 const router = express.Router();
 
 router.post("/", createNote);
+router.post("/bulk", createNotes);
 router.get("/", getNotes);
 router.get("/trash", getTrashNotes);
 router.get("/:id", getNoteById);
