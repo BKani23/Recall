@@ -10,7 +10,7 @@ import CreateNoteModal from "../components/CreateNoteModal";
 export default function App() {
   const [activeNav, setActiveNav] = useState("All Notes");
   const [selectedNote, setSelectedNote] = useState(null);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState(true);
   const [search, setSearch] = useState("");
   const [allNotes, setAllNotes] = useState([]);
   const [trashNotes, setTrashNotes] = useState([]);

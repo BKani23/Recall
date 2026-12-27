@@ -64,9 +64,9 @@ export default function Sidebar({activeNav,onNavChange,search,onSearchChange,dar
       {/* Footer */}
       <div className="sidebar-footer">
         <div className="dark-mode-row">
-          {darkMode ? <SunIcon /> : <MoonIcon />}
+          {!darkMode ? <SunIcon /> : <MoonIcon />}
 
-          <span>{darkMode ? "Light Mode" : "Dark Mode"}</span>
+          <span>{!darkMode ? "Light Mode" : "Dark Mode"}</span>
 
           <div
             className={`toggle ${darkMode ? "on" : ""}`}
