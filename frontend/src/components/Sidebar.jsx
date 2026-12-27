@@ -73,14 +73,7 @@ export default function Sidebar({activeNav,onNavChange,search,onSearchChange,dar
             onClick={onDarkModeToggle}
           />
         </div>
-        <div className="user-row">
-          <div className="user-avatar">A</div>
-          <div className="user-info">
-            <div className="user-name">Kani Bulelani</div>
-            <div className="user-email">bulelanikani23@gmail.com</div>
-          </div>
-          <ChevronDownIcon />
-        </div>
+        
       </div>
     </aside>
   );
