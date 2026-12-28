@@ -8,6 +8,7 @@ import { normalizeNote } from "../utils/normalizeNote";
 import CreateNoteModal from "../components/CreateNoteModal";
 
 export default function App() {
+  
   const [activeNav, setActiveNav] = useState("All Notes");
   const [selectedNote, setSelectedNote] = useState(null);
   const [darkMode, setDarkMode] = useState(true);
