@@ -1,10 +1,10 @@
 import axios from "axios";
 
-// Base URL of  backend
 const API = axios.create({
-  baseURL: "http://localhost:3000/api/notes",
+  baseURL: import.meta.env.PROD
+    ? "https://https://recall-bk.vercel.app/api/notes"
+    : "http://localhost:3000/api/notes",
 });
-
 export const createNote = (data) => API.post("/", data);
 
 export const getNotes = () => API.get("/");
