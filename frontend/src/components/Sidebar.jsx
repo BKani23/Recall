@@ -35,7 +35,10 @@ export default function Sidebar({activeNav,onNavChange,search,onSearchChange,dar
             <div
               key={label}
               className={`nav-item ${activeNav === label ? "active" : ""}`}
-              onClick={() => onNavChange(label)}
+              onClick={() => {
+                onNavChange(label);
+                onTagSelect(null);
+              }}
             >
               <Icon />
               {label}
@@ -51,9 +54,10 @@ export default function Sidebar({activeNav,onNavChange,search,onSearchChange,dar
           <div
           key={`${tag.name}-${tag.color ?? "no-color"}`}
             className={`nav-item ${activeTag === tag.name ? "active" : ""}`}
-            onClick={() =>
-              onTagSelect(activeTag === tag.name ? null : tag.name)
-            }
+            onClick={() => {
+              if (activeNav === "Trash") onNavChange("All Notes");
+              onTagSelect(activeTag === tag.name ? null : tag.name);
+            }}
           >
             <span className="tag-dot" style={{ background: tag.color }} />
             {tag.name}
