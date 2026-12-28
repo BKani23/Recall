@@ -22,6 +22,10 @@ const PORT = process.env.PORT || 3000;
 // Routes
 app.use("/api/notes", noteRoutes);
 
+app.get("/", (req, res) => {
+  res.send("Recall API is running");
+});
+
 app.listen(PORT, () => {
   console.log(`Server started on PORT: ${PORT}`);
 });
