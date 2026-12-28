@@ -2,10 +2,30 @@ import { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
 import NoteList from "../components/NoteList";
 import NoteEditor from "../components/NoteEditor";
-import styles from "../styles/styles";
-import { getNotes, getTrashNotes, softDeleteNote,updateNote } from "../services/api";
-import { normalizeNote } from "../utils/normalizeNote";
 import CreateNoteModal from "../components/CreateNoteModal";
+import styles from "../styles/styles";
+import responsive from "../styles/responsive";
+import { getNotes, getTrashNotes, updateNote } from "../services/api";
+import { normalizeNote } from "../utils/normalizeNote";
+
+const emptyDraft = { title: "", content: "", tags: [], isPinned: false };
+
+const getTags = (notes) => {
+  const tagMap = {};
+
+  notes.forEach((note) => {
+    if (!note.tags || note.deleted) return;
+
+    note.tags.forEach((tag) => {
+      if (!tagMap[tag.name]) {
+        tagMap[tag.name] = { name: tag.name, color: tag.color, count: 0 };
+      }
+      tagMap[tag.name].count += 1;
+    });
+  });
+
+  return Object.values(tagMap);
+};
 
 export default function App() {
   const [activeNav, setActiveNav] = useState("All Notes");
@@ -16,8 +36,8 @@ export default function App() {
   const [trashNotes, setTrashNotes] = useState([]);
   const [activeTag, setActiveTag] = useState(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
-
-  // Fetch live notes
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [draftNote, setDraftNote] = useState(emptyDraft);
 
   useEffect(() => {
     const fetchAll = async () => {
@@ -46,97 +66,35 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (darkMode) {
-      document.body.classList.add("dark");
-    } else {
-      document.body.classList.remove("dark");
-    }
+    document.body.classList.toggle("dark", darkMode);
   }, [darkMode]);
 
-  const combinedNotes = [...allNotes, ...trashNotes];
-
-  const [draftNote, setDraftNote] = useState({
-    title: "",
-    content: "",
-    tags: [],
-    isPinned: false,
-  });
+  // Close the mobile menu after choosing something in it
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [activeNav, activeTag, isModalOpen]);
 
   const handleCreateClick = () => {
-    setDraftNote({
-      title: "",
-      content: "",
-      tags: [],
-      isPinned: false,
-    });
-
+    setDraftNote(emptyDraft);
     setIsModalOpen(true);
-  };
-
-  const getNavItems = (notes) => [
-    {
-      label: "All Notes",
-      count: notes.filter((n) => !n.deleted).length,
-    },
-    {
-      label: "Pinned",
-      count: notes.filter((n) => n.pinned && !n.deleted).length,
-    },
-    {
-      label: "Trash",
-      count: notes.filter((n) => n.deleted).length,
-    },
-  ];
-
-  const getTags = (notes) => {
-    const tagMap = {};
-
-    notes.forEach((note) => {
-      if (!note.tags || note.deleted) return;
-
-      note.tags.forEach((tag) => {
-        if (!tagMap[tag.name]) {
-          tagMap[tag.name] = {
-            name: tag.name,
-            color: tag.color,
-            count: 0,
-          };
-        }
-
-        tagMap[tag.name].count += 1;
-      });
-    });
-
-    return Object.values(tagMap);
   };
 
   const notes = activeNav === "Trash" ? trashNotes : allNotes;
 
   const navItems = [
-    {
-      label: "All Notes",
-      count: allNotes.filter((n) => !n.deleted).length,
-    },
+    { label: "All Notes", count: allNotes.filter((n) => !n.deleted).length },
     {
       label: "Pinned",
       count: allNotes.filter((n) => n.pinned && !n.deleted).length,
     },
-    {
-      label: "Trash",
-      count: trashNotes.length,
-    },
+    { label: "Trash", count: trashNotes.length },
   ];
-  const tags = getTags(combinedNotes);
 
-  let baseNotes = activeNav === "Trash" ? trashNotes : allNotes;
+  const tags = getTags([...allNotes, ...trashNotes]);
 
-  let filtered = baseNotes;
+  const filteredNotes = notes.filter((n) => {
+    if (activeNav === "Pinned" && (!n.pinned || n.deleted)) return false;
 
-  if (activeNav === "Pinned") {
-    filtered = filtered.filter((n) => n.pinned && !n.deleted);
-  }
-
-  const filteredNotes = filtered.filter((n) => {
     const matchesSearch =
       n.title.toLowerCase().includes(search.toLowerCase()) ||
       n.preview.toLowerCase().includes(search.toLowerCase());
@@ -149,32 +107,36 @@ export default function App() {
   const handleTogglePin = async (noteOrId) => {
     try {
       const id = typeof noteOrId === "string" ? noteOrId : noteOrId?.id;
-
-      if (!id) {
-        console.error("Invalid note:", noteOrId);
-        return;
-      }
-
       const current = allNotes.find((n) => n.id === id);
       if (!current) return;
-  
-      const updated = await updateNote(id, {
-        isPinned: !current.pinned,
-      });
-  
+
+      const { data } = await updateNote(id, { isPinned: !current.pinned });
+
       setAllNotes((prev) =>
-        prev.map((n) =>
-          n.id === id ? { ...n, pinned: updated.data.isPinned } : n,
-        ),
+        prev.map((n) => (n.id === id ? { ...n, pinned: data.isPinned } : n)),
       );
     } catch (err) {
       console.error("Failed to toggle pin:", err);
     }
   };
+
   return (
     <>
-      <style>{styles}</style>
-      <div className="recall-app">
+      <style>{styles + responsive}</style>
+
+      <div
+        className={`recall-app ${menuOpen ? "menu-open" : ""} ${
+          selectedNote ? "note-open" : ""
+        }`}
+      >
+        <div className="mobile-bar">
+          {selectedNote ? (
+            <button onClick={() => setSelectedNote(null)}>← Notes</button>
+          ) : (
+            <button onClick={() => setMenuOpen(true)}>☰ Menu</button>
+          )}
+        </div>
+
         <Sidebar
           activeNav={activeNav}
           onNavChange={setActiveNav}
@@ -212,6 +174,8 @@ export default function App() {
           setAllNotes={setAllNotes}
           setSelectedNote={setSelectedNote}
         />
+
+        <div className="backdrop" onClick={() => setMenuOpen(false)} />
       </div>
     </>
   );
