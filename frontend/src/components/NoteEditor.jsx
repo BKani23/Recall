@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { PinIcon, TrashIcon, DotsIcon, PlusIcon } from "./Icons";
+import EditorToolbar from "./EditorToolbar";
 import TagChip from "./TagChip";
 import { renderMarkdown } from "../utils/markdownRenderer";
 import { softDeleteNote } from "../services/api";
@@ -164,6 +165,9 @@ export default function NoteEditor({
           )}
         </DropdownMenu>
       </div>
+
+      {/* Formatting toolbar
+      <EditorToolbar /> */}
 
       <button
         className="editor-icon-btn"

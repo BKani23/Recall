@@ -40,8 +40,7 @@ const styles = `
     padding: 0 16px 16px;
   }
   .logo-icon {
-    width: 32px; 
-    height: 32px;
+    width: 32px; height: 32px;
     background: var(--primary);
     border-radius: 8px;
     display: flex; align-items: center; justify-content: center;
