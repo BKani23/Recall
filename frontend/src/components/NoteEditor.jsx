@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { PinIcon, TrashIcon, DotsIcon, PlusIcon } from "./Icons";
-import EditorToolbar from "./EditorToolbar";
 import TagChip from "./TagChip";
 import { renderMarkdown } from "../utils/markdownRenderer";
 import { softDeleteNote } from "../services/api";
