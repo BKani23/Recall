@@ -55,7 +55,7 @@ export default function Sidebar({activeNav,onNavChange,search,onSearchChange,dar
           key={`${tag.name}-${tag.color ?? "no-color"}`}
             className={`nav-item ${activeTag === tag.name ? "active" : ""}`}
             onClick={() => {
-              if (activeNav === "Trash") onNavChange("All Notes");
+              onNavChange("All Notes");
               onTagSelect(activeTag === tag.name ? null : tag.name);
             }}
           >

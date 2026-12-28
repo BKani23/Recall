@@ -28,11 +28,11 @@ export default function NoteEditor({
     }
   }, [note]);
 
-  async function saveNote(tagsToSave) {
+  async function saveNote(tagsToSave, contentToSave = content) {
     try {
       const { data } = await updateNote(note.id, {
         title,
-        content,
+        content: contentToSave,
         tags: tagsToSave.map((t) => t.name), // convert UI → DB format
         isPinned: note.pinned,
       });
@@ -108,9 +108,10 @@ export default function NoteEditor({
             <>
               <button
                 onClick={() => {
-                  setContent("");
-                  setIsEditing(true);
                   close();
+                  if (!window.confirm("Clear this note's content?")) return;
+                  setContent("");
+                  saveNote(tags, "");
                 }}
               >
                 Clear content
