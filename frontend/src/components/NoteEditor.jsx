@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { TrashIcon, DotsIcon, PlusIcon } from "./Icons";
 import TagChip from "./TagChip";
-import DropdownMenu from "./DropdownMenu";
+import DropdownMenu from "./DropDownMenu";
 import { renderMarkdown } from "../utils/markdownRenderer";
 import { normalizeNote } from "../utils/normalizeNote";
 import { softDeleteNote, updateNote, duplicateNote } from "../services/api";
@@ -29,13 +29,13 @@ export default function NoteEditor({
   }, [note]);
 
   async function saveNote(tagsToSave, contentToSave = content) {
-    try {
-      const { data } = await updateNote(note.id, {
-        title,
-        content: contentToSave,
-        tags: tagsToSave.map((t) => t.name), // convert UI → DB format
-        isPinned: note.pinned,
-      });
+  try {
+    const { data } = await updateNote(note.id, {
+      title,
+      content: contentToSave,
+      tags: tagsToSave.map((t) => t.name), // convert UI → DB format
+      isPinned: note.pinned,
+    });
 
       const updated = normalizeNote(data);
 

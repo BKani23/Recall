@@ -77,6 +77,52 @@ const responsive = `
     display: flex !important;
     flex-direction: column;
   }
+  /* Keep the Save button on screen: only the note content scrolls */
+  .recall-app.note-open .editor-panel {
+    height: auto !important;
+    overflow: hidden;
+  }
+
+  .recall-app .editor-content {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .recall-app .editor-footer {
+    flex-shrink: 0;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+  /* Fit both panels to the visible screen and force the footers to show */
+  .recall-app .sidebar {
+    height: 100dvh !important;
+    max-height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column;
+    overflow-y: auto !important;
+  }
+
+  .recall-app .sidebar > * {
+    flex-shrink: 0;
+  }
+
+  .recall-app .sidebar-footer {
+    display: block !important;
+    margin-top: auto;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .recall-app .dark-mode-row {
+    display: flex !important;
+  }
+
+  .recall-app.note-open .editor-panel {
+    max-height: calc(100dvh - 57px) !important;
+  }
+
+  .recall-app .editor-footer {
+    display: flex !important;
+  }
 }
 `;
 
