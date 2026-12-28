@@ -1,25 +1,20 @@
-import { useState } from "react";
-import { PinIcon, TrashIcon, DotsIcon, PlusIcon } from "./Icons";
+import { useState, useEffect } from "react";
+import { TrashIcon, DotsIcon, PlusIcon } from "./Icons";
 import TagChip from "./TagChip";
-import { renderMarkdown } from "../utils/markdownRenderer";
-import { softDeleteNote } from "../services/api";
-import { useEffect } from "react";
-import { updateNote } from "../services/api";
-import { TAGS } from "../data/constants";
 import DropdownMenu from "./DropdownMenu";
-import {duplicateNote} from "../services/api";
+import { renderMarkdown } from "../utils/markdownRenderer";
+import { normalizeNote } from "../utils/normalizeNote";
+import { softDeleteNote, updateNote, duplicateNote } from "../services/api";
+import { TAGS } from "../data/constants";
 
 export default function NoteEditor({
   note,
-  onDelete,
   setAllNotes,
   setTrashNotes,
   setSelectedNote,
 }) {
   const [saved, setSaved] = useState(false);
-
   const [tags, setTags] = useState([]);
-
   const [showTagDropdown, setShowTagDropdown] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [content, setContent] = useState("");
@@ -33,45 +28,19 @@ export default function NoteEditor({
     }
   }, [note]);
 
-  async function handleSave() {
+  async function saveNote(tagsToSave) {
     try {
-      const updatedData = {
+      const { data } = await updateNote(note.id, {
         title,
         content,
-        tags: tags.map((t) => t.name), // convert UI → DB format
+        tags: tagsToSave.map((t) => t.name), // convert UI → DB format
         isPinned: note.pinned,
-      };
+      });
 
-      const { data: updatedNote } = await updateNote(note.id, updatedData);
+      const updated = normalizeNote(data);
 
-      console.log("Updated note:", updatedNote);
-
-      setAllNotes((prev) =>
-        prev.map((n) => (n.id === note.id ? updatedNote : n)),
-      );
-
-      setSaved(true);
-
-      setTimeout(() => setSaved(false), 1500);
-    } catch (err) {
-      console.error("Failed to update note:", err);
-    }
-  }
-
-  async function handleSaveWithTags(updatedTags) {
-    try {
-      const updatedData = {
-        title,
-        content,
-        tags: updatedTags.map((t) => t.name),
-        isPinned: note.pinned,
-      };
-
-      const { data: updatedNote } = await updateNote(note.id, updatedData);
-
-      setAllNotes((prev) =>
-        prev.map((n) => (n.id === note.id ? updatedNote : n)),
-      );
+      setAllNotes((prev) => prev.map((n) => (n.id === note.id ? updated : n)));
+      setSelectedNote(updated);
 
       setSaved(true);
       setTimeout(() => setSaved(false), 1500);
@@ -81,28 +50,36 @@ export default function NoteEditor({
   }
 
   const handleAddTag = (tag) => {
-    const exists = tags.some((t) => t.name === tag.name);
-    if (exists) return;
+    if (tags.some((t) => t.name === tag.name)) return;
 
     const updatedTags = [...tags, tag];
-
     setTags(updatedTags);
     setShowTagDropdown(false);
-
-    handleSaveWithTags(updatedTags);
+    saveNote(updatedTags);
   };
+
   const handleDelete = async () => {
     try {
-      const { data: deletedNote } = await softDeleteNote(note.id);
-      console.log(deletedNote);
+      await softDeleteNote(note.id);
 
-      setAllNotes((prev) => prev.filter((n) => n.id !== deletedNote.id));
-
-      setTrashNotes((prev) => [deletedNote, ...prev]);
-
+      setAllNotes((prev) => prev.filter((n) => n.id !== note.id));
+      setTrashNotes((prev) => [{ ...note, deleted: true }, ...prev]);
       setSelectedNote(null);
     } catch (err) {
-      console.error(err);
+      console.error("Failed to delete note:", err);
+    }
+  };
+
+  const handleDuplicate = async (close) => {
+    try {
+      const { data } = await duplicateNote(note.id);
+      const copy = normalizeNote(data);
+
+      setAllNotes((prev) => [copy, ...prev]);
+      setSelectedNote(copy);
+      close();
+    } catch (err) {
+      console.error("Failed to duplicate note:", err);
     }
   };
 
@@ -119,6 +96,7 @@ export default function NoteEditor({
         >
           <TrashIcon />
         </button>
+
         <DropdownMenu
           trigger={
             <button className="editor-icon-btn" title="More">
@@ -130,43 +108,21 @@ export default function NoteEditor({
             <>
               <button
                 onClick={() => {
-                  /* pin logic */ close();
+                  setContent("");
+                  setIsEditing(true);
+                  close();
                 }}
               >
                 Clear content
               </button>
-              <button
-                onClick={() => {
-                  /* copy logic */ close();
-                }}
-              >
-                Copy content
-              </button>
 
-              <button
-                onClick={async () => {
-                  try {
-                    const { data: newNote } = await duplicateNote(note.id);
-
-                    setAllNotes((prev) => [newNote, ...prev]);
-
-                    setSelectedNote(newNote);
-
-                    close();
-                  } catch (err) {
-                    console.error("Failed to duplicate note:", err);
-                  }
-                }}
-              >
+              <button onClick={() => handleDuplicate(close)}>
                 Duplicate Note
               </button>
             </>
           )}
         </DropdownMenu>
       </div>
-
-      {/* Formatting toolbar
-      <EditorToolbar /> */}
 
       <button
         className="editor-icon-btn"
@@ -283,7 +239,7 @@ export default function NoteEditor({
       {/* Footer */}
       <div className="editor-footer">
         <span className="editor-footer-meta">Last updated: {note.time}</span>
-        <button className="save-btn" onClick={handleSave}>
+        <button className="save-btn" onClick={() => saveNote(tags)}>
           {saved ? "Saved ✓" : "Save"}
         </button>
       </div>
